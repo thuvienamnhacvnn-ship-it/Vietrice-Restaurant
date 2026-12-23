@@ -21,10 +21,10 @@ type LogoProps = {
  * stay on <Image> purely to give Next the aspect ratio.
  */
 const markClass: Record<Size, string> = {
-  sm: 'w-[34px]',
-  md: 'w-[46px] short:w-[40px]',
-  lg: 'w-[84px] short:w-[68px]',
-  xl: 'w-[104px] short:w-[78px]',
+  sm: 'w-[40px] [@media(max-width:359px)]:w-[34px]',
+  md: 'w-[52px] short:w-[46px]',
+  lg: 'w-[100px] short:w-[82px]',
+  xl: 'w-[124px] short:w-[94px]',
 }
 
 const wordClass: Record<Size, string> = {
@@ -60,11 +60,11 @@ export function Logo({
       )}
     >
       <Image
-        src="/images/logo-mark.svg"
+        src="/images/logo-badge.svg"
         alt=""
         aria-hidden
-        width={240}
-        height={292}
+        width={500}
+        height={500}
         priority
         style={{ height: 'auto' }}
         className={cn('shrink-0', markClass[size])}
@@ -81,7 +81,7 @@ export function Logo({
           {site.name}
         </span>
         {withTagline && (
-          <span className={cn('mt-1 font-body text-cream/70', taglineClass[size])}>
+          <span className={cn('mt-1 font-body text-cream/70', taglineClass[size], layout === 'stacked' && 'max-w-full whitespace-normal')}>
             {site.tagline}
           </span>
         )}

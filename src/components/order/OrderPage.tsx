@@ -6,7 +6,7 @@ import { CheckCircle2, Loader2, Minus, Plus, ShoppingBag, Trash2, X } from 'luci
 
 import type { MenuCategorySeed, MenuItemSeed } from '@/content/menu'
 import { useI18n } from '@/i18n/provider'
-import { localizedDescription, localizedName, localizedSubtitle } from '@/lib/dish'
+import { localizedDescription, localizedName, localizedSubtitle, PRICE_ON_REQUEST, dishPhoto } from '@/lib/dish'
 import { buildTimeSlots } from '@/lib/reservation'
 import { cn, formatPrice } from '@/lib/utils'
 import { cartSubtotalCents, lineTotalCents, useCart } from '@/store/cart'
@@ -182,7 +182,7 @@ export function OrderPage({
   }
 
   return (
-    <Container wide className="py-8 pb-28 sm:py-12 lg:py-16 lg:pb-16">
+    <Container wide className="py-8 pb-28 sm:py-12 lg:py-16 lg:pb-16 lg:pr-[84px] min-[1760px]:pr-8">
       <h1 className="font-display text-[34px] uppercase leading-tight tracking-wider text-gold-gradient sm:text-[42px]">
         {copy.title}
       </h1>
@@ -194,7 +194,7 @@ export function OrderPage({
         </span>
       </div>
 
-      <div className="grid gap-7 lg:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-7 lg:grid-cols-[minmax(0,1fr)_380px]">
         {/* ---- Menu ---- */}
         <div>
           <ul className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
@@ -220,18 +220,20 @@ export function OrderPage({
             <p className="card-lux p-6 text-center text-[13px] text-muted">{copy.emptyCategory}</p>
           )}
 
-          <ul className="grid content-start gap-3 sm:grid-cols-2">
+          <ul className="grid content-start gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
             {visible.map((item) => (
               <li key={item.slug} className="card-lux flex gap-3 p-3">
-                <span className="relative h-[70px] w-[80px] shrink-0 overflow-hidden rounded-md">
-                  <Image
-                    src={item.thumbnail}
-                    alt=""
-                    fill
-                    sizes="80px"
-                    className="object-cover"
-                  />
-                </span>
+                {dishPhoto(item) && (
+                  <span className="relative h-[70px] w-[80px] shrink-0 overflow-hidden rounded-md">
+                    <Image
+                      src={item.thumbnail}
+                      alt=""
+                      fill
+                      sizes="80px"
+                      className="object-cover"
+                    />
+                  </span>
+                )}
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate font-display text-[15px] uppercase tracking-wide text-cream">
                     {localizedName(item, locale)}
@@ -243,19 +245,19 @@ export function OrderPage({
                       ? localizedDescription(item, locale)
                       : localizedSubtitle(item, locale)}
                   </span>
-                  <span className="mt-auto flex items-center justify-between gap-2 pt-1.5">
+                  <span className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-1.5">
                     <span className="text-[13.5px] font-medium text-gold">
-                      {formatPrice(item.priceCents, intl)}
+                      {item.priceCents > 0 ? formatPrice(item.priceCents, intl) : PRICE_ON_REQUEST[locale]}
                     </span>
                     <Button
                       size="sm"
                       className="h-10 px-5 text-[11.5px] sm:h-8 sm:px-4 sm:text-[10.5px]"
-                      disabled={!item.isAvailable}
+                      disabled={!item.isAvailable || item.priceCents <= 0}
                       onClick={() =>
                         addLine({
                           menuItemSlug: item.slug,
                           name: localizedName(item, locale),
-                          image: item.thumbnail,
+                          image: dishPhoto(item) ?? '',
                           unitPriceCents: item.priceCents,
                           quantity: 1,
                           options: [],
@@ -280,11 +282,14 @@ export function OrderPage({
           id="order-cart"
           className={cn(
             'card-lux p-4 lg:sticky lg:top-[calc(var(--header-h)+16px)] lg:h-fit',
-            'max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-50 max-lg:max-h-[86svh]',
-            'max-lg:overflow-y-auto max-lg:overscroll-contain max-lg:rounded-b-none',
-            'max-lg:pb-[calc(16px+env(safe-area-inset-bottom))] max-lg:transition-transform',
-            'max-lg:duration-300 max-lg:ease-out',
-            cartOpen ? 'max-lg:translate-y-0' : 'max-lg:translate-y-full',
+            // Phone: bottom sheet. Mobile-first on purpose — `max-lg:` variants are not
+            // generated with this Tailwind config (object `screens`).
+            'fixed inset-x-0 bottom-0 z-50 max-h-[86svh] overflow-y-auto overscroll-contain',
+            'rounded-b-none bg-background-soft pb-[calc(16px+env(safe-area-inset-bottom))]',
+            'transition-[transform,visibility] duration-300 ease-out',
+            'lg:inset-x-auto lg:bottom-auto lg:z-auto lg:max-h-none lg:overflow-visible',
+            'lg:visible lg:translate-y-0 lg:rounded-b-xl lg:bg-surface/[0.78] lg:pb-4',
+            cartOpen ? 'visible translate-y-0' : 'invisible translate-y-full',
           )}
           aria-hidden={undefined}
         >
@@ -444,13 +449,13 @@ export function OrderPage({
             onClick={() => setCartOpen(true)}
             className="fx-press flex h-12 w-full items-center justify-between rounded-lg border border-gold/55 bg-gold/12 px-4 text-gold-light"
           >
-            <span className="flex items-center gap-2 text-[13px]">
+            <span className="flex items-center gap-2 whitespace-nowrap text-[13px]">
               <ShoppingBag className="h-4 w-4" aria-hidden />
               {itemCount} {copy.items}
             </span>
             <span className="flex items-center gap-3">
               <span className="font-display text-lg">{formatPrice(subtotal, intl)}</span>
-              <span className="text-[12px] uppercase tracking-luxe">{copy.viewCart}</span>
+              <span className="whitespace-nowrap text-[11px] uppercase tracking-wide sm:text-[12px] sm:tracking-luxe">{copy.viewCart}</span>
             </span>
           </button>
         </div>

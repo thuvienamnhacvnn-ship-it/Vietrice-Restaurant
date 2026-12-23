@@ -86,13 +86,13 @@ export function Footer({ embedded = false }: { embedded?: boolean }) {
         embedded ? 'shrink-0 border-t border-gold/12' : 'border-t border-gold/15',
       )}
     >
-      <Container wide className={cn(embedded ? 'py-4' : 'py-14 lg:py-16')}>
-        <div className={cn('grid gap-8 lg:grid-cols-12', embedded && 'gap-4 lg:gap-4')}>
+      <Container wide className={cn('lg:pr-[84px] min-[1760px]:pr-8', embedded ? 'py-4' : 'py-14 lg:py-16')}>
+        <div className={cn('grid gap-8 2xl:grid-cols-12', embedded ? 'gap-4 lg:grid-cols-[minmax(0,2.4fr)_minmax(0,3.6fr)_minmax(0,2.4fr)_minmax(0,1.8fr)] lg:gap-4 2xl:grid-cols-12' : 'sm:grid-cols-2 lg:grid-cols-3')}>
           {/* Brand */}
-          <div className="lg:col-span-2">
+          <div className={embedded ? 'lg:hidden 2xl:col-span-2 2xl:block' : '2xl:col-span-2'}>
             <Logo
               layout="stacked"
-              size={embedded ? 'md' : 'lg'}
+              size="md"
               asLink={false}
               className="items-start text-left"
             />
@@ -114,7 +114,7 @@ export function Footer({ embedded = false }: { embedded?: boolean }) {
           </div>
 
           {/* Contact */}
-          <div className="lg:col-span-3">
+          <div className={embedded ? '2xl:col-span-3' : '2xl:col-span-3'}>
             <ColumnTitle>{t.footer.contactInfo}</ColumnTitle>
             <ul className="space-y-2 text-[13px] text-cream/75">
               <li className="flex items-start gap-2.5">
@@ -176,7 +176,7 @@ export function Footer({ embedded = false }: { embedded?: boolean }) {
           </div>
 
           {/* Services + support */}
-          <div className="grid grid-cols-2 gap-6 lg:col-span-3">
+          <div className={cn('grid grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] gap-4 [&_a]:break-words [&_a]:hyphens-auto [@media(max-width:359px)]:grid-cols-1', embedded ? 'lg:max-2xl:grid-cols-[auto_auto] 2xl:col-span-3' : '2xl:col-span-3')}>
             <div>
               <ColumnTitle>{t.footer.services}</ColumnTitle>
               <LinkList
@@ -203,7 +203,7 @@ export function Footer({ embedded = false }: { embedded?: boolean }) {
           </div>
 
           {/* Social + reviews */}
-          <div className="lg:col-span-2">
+          <div className={embedded ? '2xl:col-span-2' : '2xl:col-span-2'}>
             <ColumnTitle>{t.footer.connect}</ColumnTitle>
             <ul className="flex flex-wrap gap-2">
               {socials.map(({ key, href, Icon }) => (
@@ -248,9 +248,16 @@ export function Footer({ embedded = false }: { embedded?: boolean }) {
           </div>
 
           {/* Map — its own column, as in mockup 6 */}
-          <div className="lg:col-span-2">
+          <div className={embedded ? '2xl:col-span-2' : '2xl:col-span-2'}>
             <ColumnTitle>{t.footer.location}</ColumnTitle>
-            <GoogleMap className={cn('w-full', embedded ? 'h-[122px]' : 'h-[190px]')} />
+            <GoogleMap
+              className={cn(
+                'w-full',
+                embedded
+                  ? 'h-[122px] lg:h-[180px] 2xl:h-[122px] lg:[&>a]:bottom-1 lg:[&>a]:left-1 lg:[&>a]:gap-1 lg:[&>a]:whitespace-nowrap lg:[&>a]:px-1.5 lg:[&>a]:py-1 lg:[&>a]:text-[9.5px] lg:[&>a]:tracking-normal 2xl:[&>a]:bottom-3 2xl:[&>a]:left-3 2xl:[&>a]:gap-1.5 2xl:[&>a]:px-3 2xl:[&>a]:py-1.5 2xl:[&>a]:text-[11px] 2xl:[&>a]:tracking-luxe'
+                  : 'h-[190px]',
+              )}
+            />
           </div>
         </div>
 

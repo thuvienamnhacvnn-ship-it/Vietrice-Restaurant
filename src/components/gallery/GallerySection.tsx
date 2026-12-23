@@ -151,7 +151,7 @@ export function GallerySection({
         {/* ---- Panorama ---- */}
         {featured && (
           <div className="relative overflow-hidden rounded-2xl border border-gold/20">
-            <div className="relative aspect-[21/9] w-full lg:aspect-[24/7]">
+            <div className="absolute inset-0 xl:relative xl:aspect-[24/7] xl:min-h-[390px] xl:w-full">
               <Image
                 src={featured.url}
                 alt={featured.altText}
@@ -162,14 +162,14 @@ export function GallerySection({
               />
               <div
                 aria-hidden
-                className="absolute inset-0 bg-[linear-gradient(90deg,rgba(8,8,6,0.94)_0%,rgba(8,8,6,0.72)_34%,rgba(8,8,6,0.15)_62%,rgba(8,8,6,0)_100%)]"
+                className="absolute inset-0 bg-black/55 xl:bg-transparent bg-[linear-gradient(90deg,rgba(8,8,6,0.94)_0%,rgba(8,8,6,0.72)_34%,rgba(8,8,6,0.15)_62%,rgba(8,8,6,0)_100%)]"
               />
             </div>
 
-            <div className="absolute inset-y-0 left-0 flex max-w-lg flex-col justify-center p-6 sm:p-10">
+            <div className="relative flex max-w-lg flex-col justify-center p-6 sm:p-10 xl:absolute xl:inset-y-0 xl:left-0">
               <h2
                 id="gallery-heading"
-                className="font-display text-[30px] uppercase leading-tight tracking-wider text-gold-gradient sm:text-[40px]"
+                className="font-display text-[clamp(23px,7.2vw,30px)] uppercase leading-tight tracking-wide text-gold-gradient [overflow-wrap:anywhere] sm:text-[40px] sm:tracking-wider"
               >
                 {copy.title}
               </h2>

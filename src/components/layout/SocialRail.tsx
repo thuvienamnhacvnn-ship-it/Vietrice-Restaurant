@@ -28,7 +28,7 @@ export function SocialRail({ className }: { className?: string }) {
       aria-label={t.social.followUs}
       className={cn(
         'fixed right-2 top-1/2 z-40 -translate-y-1/2 sm:right-3 lg:right-5',
-        'flex flex-col gap-2.5 sm:gap-3',
+        'hidden flex-col gap-3 lg:flex',
         className,
       )}
     >
@@ -56,7 +56,7 @@ export function SocialRail({ className }: { className?: string }) {
           rel="noopener noreferrer"
           aria-label={t.social[key]}
           title={t.social[key]}
-          className="group grid h-9 w-9 place-items-center rounded-full border border-gold/40 bg-black/45 text-gold backdrop-blur-md transition-all duration-300 hover:border-gold hover:bg-gold/15 hover:text-gold-light hover:shadow-gold sm:h-10 sm:w-10"
+          className="group grid h-9 w-9 place-items-center rounded-full border border-gold/40 bg-black/65 text-gold transition-all duration-300 hover:border-gold hover:bg-gold/15 hover:text-gold-light hover:shadow-gold sm:h-10 sm:w-10"
         >
           <Icon
             className="h-[15px] w-[15px] transition-transform duration-300 group-hover:scale-110 sm:h-4 sm:w-4"

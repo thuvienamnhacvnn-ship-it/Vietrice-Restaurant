@@ -160,19 +160,19 @@ export function TableCard({
         )}
       />
 
-      {/* Table number */}
-      <span
-        className={cn(
-          'pointer-events-none absolute inset-0 flex items-center justify-center font-display text-[22px] leading-none drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)]',
-          occupied ? 'text-danger/90' : selected ? 'text-gold-light' : 'text-cream',
-        )}
-      >
-        {table.number}
-      </span>
-
-      {/* Seat count, small and unobtrusive */}
-      <span className="pointer-events-none absolute inset-x-0 top-[64%] text-center text-[9.5px] font-medium text-cream/60 drop-shadow-[0_1px_3px_rgba(0,0,0,0.95)]">
-        {table.capacity} {labels.seats}
+      {/* Number and seat count, stacked on the bare middle of the table top */}
+      <span className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-0.5 drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)]">
+        <span
+          className={cn(
+            'font-display text-[18px] leading-none sm:text-[20px]',
+            occupied ? 'text-danger/90' : selected ? 'text-gold-light' : 'text-cream',
+          )}
+        >
+          {table.number}
+        </span>
+        <span className="whitespace-nowrap text-[10px] font-medium leading-none text-cream/85 sm:text-[9px]">
+          {table.capacity} {labels.seats}
+        </span>
       </span>
 
       {/* Just handed back by staff — the only badge that outranks the seat count */}

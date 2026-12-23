@@ -57,6 +57,21 @@ export function VideoBackground({
     return () => mq.removeEventListener('change', update)
   }, [])
 
+  // Decoding a full-bleed clip nobody can see is what makes the rest of the
+  // page stutter, so it only runs while the section is on screen.
+  const boxRef = useRef<HTMLDivElement>(null)
+  const [inView, setInView] = useState(true)
+  useEffect(() => {
+    const el = boxRef.current
+    if (!el) return
+    const observer = new IntersectionObserver(
+      ([entry]) => setInView(entry.intersectionRatio > 0.25),
+      { threshold: [0, 0.25, 0.5] },
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+
   // Reset failure state when the source changes (carousel switches dish).
   useEffect(() => {
     setFailed(false)
@@ -67,13 +82,16 @@ export function VideoBackground({
     const el = videoRef.current
     if (!el || failed) return
     el.muted = muted
-    if (playing) {
+    // A cached clip can be ready before React hydrates, so `canplay` never
+    // reaches us and the video would stay transparent.
+    if (el.readyState >= 3) setReady(true)
+    if (playing && inView) {
       // A rejected play() is normal (autoplay policy) — fall back silently.
       void el.play().catch(() => setFailed(true))
     } else {
       el.pause()
     }
-  }, [playing, muted, failed, src])
+  }, [playing, inView, muted, failed, src])
 
   const showVideo = Boolean(src) && !failed && !reducedMotion
 
@@ -84,13 +102,13 @@ export function VideoBackground({
    * stop moving things should not get a slideshow that advances on its own.
    */
   useEffect(() => {
-    if (!onEnded || showVideo || !playing || reducedMotion) return
+    if (!onEnded || showVideo || !playing || !inView || reducedMotion) return
     const timer = setTimeout(onEnded, 7000)
     return () => clearTimeout(timer)
-  }, [onEnded, showVideo, playing, reducedMotion, src])
+  }, [onEnded, showVideo, playing, inView, reducedMotion, src])
 
   return (
-    <div className={cn('absolute inset-0 overflow-hidden bg-background', className)}>
+    <div ref={boxRef} className={cn('absolute inset-0 overflow-hidden bg-background', className)}>
       {/* The still is for the cases where no clip will play: no footage, a
           broken file, or reduced motion. It used to render underneath every
           video too, which meant each switch flashed the thumbnail before the

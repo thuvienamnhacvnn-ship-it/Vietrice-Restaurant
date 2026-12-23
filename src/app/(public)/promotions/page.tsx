@@ -17,13 +17,14 @@ export default async function PromotionsPage() {
   const soonest = nextExpiring(promotions)
 
   return (
-      <>
+    // Clear the fixed header below xl, where it is the taller mobile bar.
+    <div className="bg-background pt-[61px] xl:pt-0">
       <PromotionsSection
         promotions={promotions}
         soonestEndingIso={soonest?.endsAtIso ?? null}
         serverNowIso={now.toISOString()}
         showAllLink={false}
       />
-    </>
+    </div>
   )
 }

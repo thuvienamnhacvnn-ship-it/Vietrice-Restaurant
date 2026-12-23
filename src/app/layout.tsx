@@ -36,7 +36,8 @@ export const metadata: Metadata = {
   description:
     'Authentische vietnamesische Küche und frisches Sushi im Herzen von Berlin. Tisch reservieren, online bestellen oder unser Menü entdecken.',
   applicationName: site.name,
-  icons: { icon: '/images/logo-mark.svg' },
+  icons: { icon: '/images/logo-badge.svg', apple: '/icons/apple-touch-icon.png' },
+  appleWebApp: { title: site.name, statusBarStyle: 'black' },
   openGraph: {
     type: 'website',
     siteName: site.name,

@@ -69,7 +69,7 @@ export async function POST(request: Request) {
     return { line, dish }
   })
 
-  const missing = priced.filter((p) => !p.dish || !p.dish.isAvailable)
+  const missing = priced.filter((p) => !p.dish || !p.dish.isAvailable || p.dish.priceCents <= 0)
   if (missing.length > 0) {
     return NextResponse.json(
       {

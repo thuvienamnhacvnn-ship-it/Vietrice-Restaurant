@@ -44,7 +44,7 @@ export function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => 
     <AnimatePresence>
       {open && (
         <motion.div
-          className="fixed inset-0 z-[100] lg:hidden"
+          className="fixed inset-0 z-[100] xl:hidden"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}

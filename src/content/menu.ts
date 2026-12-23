@@ -6,6 +6,7 @@
  *
  * Category order and labels follow the Smart Menu mockup's sidebar.
  */
+import { INGREDIENTS_BY_SLUG, ingredientList, photoDishes, photoPath } from './photo-dishes'
 import { signatureDishes, type SignatureDish } from './signature-dishes'
 
 export type MenuCategorySeed = {
@@ -286,7 +287,7 @@ const HERO_SLUGS = [
   'sashimi-lachs',
 ] as const
 
-export const menuItems: MenuItemSeed[] = [...signatureMenuItems, ...extraMenuItems].map(
+const baseMenuItems: MenuItemSeed[] = [...signatureMenuItems, ...extraMenuItems].map(
   (item) => {
     const heroIndex = HERO_SLUGS.indexOf(item.slug as (typeof HERO_SLUGS)[number])
     if (heroIndex === -1) return { ...item, isSignature: false }
@@ -310,3 +311,18 @@ export const menuItems: MenuItemSeed[] = [...signatureMenuItems, ...extraMenuIte
     }
   },
 )
+
+/** Existing dishes that the restaurant has now photographed. */
+const PHOTOGRAPHED = new Set(['pho-bo-dac-biet', 'goi-cuon-tom'])
+
+export const menuItems: MenuItemSeed[] = [
+  ...baseMenuItems.map((item) => {
+    const keys = INGREDIENTS_BY_SLUG[item.slug]
+    return {
+      ...item,
+      ingredients: keys ? ingredientList(keys) : keys === '' ? [] : item.ingredients,
+      thumbnail: PHOTOGRAPHED.has(item.slug) ? photoPath(item.slug) : item.thumbnail,
+    }
+  }),
+  ...photoDishes,
+]

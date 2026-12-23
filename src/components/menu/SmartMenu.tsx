@@ -23,14 +23,19 @@ import {
 import type { MenuCategorySeed, MenuItemSeed } from '@/content/menu'
 import type { Locale } from '@/i18n/config'
 import { useI18n } from '@/i18n/provider'
-import { localizedDescription, localizedName, localizedSubtitle } from '@/lib/dish'
+import {
+  PRICE_ON_REQUEST,
+  dishPhoto,
+  localizedDescription,
+  localizedName,
+  localizedSubtitle,
+} from '@/lib/dish'
 import { cn, formatPrice } from '@/lib/utils'
 import { useCart } from '@/store/cart'
 import { Button, ButtonLink } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
 import { SectionFrame } from '@/components/ui/SectionFrame'
 import { DishShowcase3D } from './DishShowcase3D'
-import { MenuBackdropVideo, hasBackdropVideo } from './MenuBackdropVideo'
 
 const COPY: Record<
   Locale,
@@ -138,6 +143,22 @@ const SPICE_VALUE: Record<MenuItemSeed['spicyLevel'], number> = {
 
 const FEATURE_ICONS = [Leaf, Utensils, Sparkles, Award]
 
+/** Shown under "Recommendations" next to the signature dishes. */
+const FEATURED = new Set([
+  'bo-nong-da',
+  'vit-gion-rau',
+  'ca-hoi-teriyaki',
+  'tom-ca-ri-do',
+  'bun-bo-nam-bo',
+  'nem-ran',
+])
+
+const ASK_ALLERGENS: Record<Locale, string> = {
+  de: 'Zu Allergenen fragen Sie bitte unser Personal.',
+  en: 'Please ask our staff about allergens.',
+  vi: 'Về chất gây dị ứng, xin hỏi nhân viên quán.',
+}
+
 function categoryName(cat: MenuCategorySeed, locale: Locale) {
   return locale === 'en' ? cat.nameEn : locale === 'vi' ? cat.nameVi : cat.nameDe
 }
@@ -200,14 +221,18 @@ export function SmartMenu({
 
   const visibleItems = useMemo(() => {
     const q = deferredQuery.trim().toLowerCase()
-    return items.filter((item) => {
-      // "Recommendations" is a virtual category backed by the signature flag.
+    const found = items.filter((item) => {
+      // "Recommendations" is a virtual category: signature flag or featured.
       const inCategory =
-        activeCategory === 'empfehlung' ? item.isSignature : item.category === activeCategory
+        activeCategory === 'empfehlung'
+          ? item.isSignature || FEATURED.has(item.slug)
+          : item.category === activeCategory
       if (!q) return inCategory
       const haystack = [item.nameVi, item.nameDe, item.nameEn].join(' ').toLowerCase()
       return haystack.includes(q)
     })
+    // Dishes with a photograph lead.
+    return found.sort((a, b) => Number(!dishPhoto(a)) - Number(!dishPhoto(b)))
   }, [items, activeCategory, deferredQuery])
 
   const active = useMemo(
@@ -215,23 +240,19 @@ export function SmartMenu({
     [items, activeSlug, visibleItems],
   )
 
-  const orbitIngredients = useMemo(
-    () =>
-      (active?.ingredients ?? [])
-        .filter((ing) => Boolean(ing.asset))
-        .map((ing) => ({ asset: ing.asset as string, label: ing.nameDe })),
-    [active],
-  )
-
   if (!active) return null
 
   const isFavourite = favourites.includes(active.slug)
+  const photo = dishPhoto(active)
+  const priced = active.priceCents > 0
+  const price = (cents: number) =>
+    cents > 0 ? formatPrice(cents, intl) : PRICE_ON_REQUEST[locale]
 
   const handleAdd = () => {
     addLine({
       menuItemSlug: active.slug,
       name: localizedName(active, locale),
-      image: active.thumbnail,
+      image: photo ?? '',
       unitPriceCents: active.priceCents,
       quantity: 1,
       options: [],
@@ -257,17 +278,14 @@ export function SmartMenu({
   return (
     <SectionFrame
       aria-labelledby="smart-menu-heading"
-      className="border-t border-gold/10 bg-background"
+      className="border-t border-gold/10 bg-background lg:h-auto lg:min-h-[100svh]"
+      innerClassName="lg:h-auto lg:min-h-[100svh] lg:w-full lg:aspect-auto"
     >
-      <MenuBackdropVideo slug={active.slug} />
-
-      {/* Above the backdrop. Without this the grid inherits the stacking
-          context's default order and the plate drifts over the controls. */}
       <Container
         wide
-        className="relative z-10 flex h-full flex-col justify-center py-14 lg:pb-4 lg:pt-[60px]"
+        className="relative z-10 flex flex-col justify-center py-14 lg:min-h-[100svh] lg:px-10 lg:pb-4 lg:pt-[72px]"
       >
-        <div className="grid gap-8 lg:grid-cols-[190px_minmax(0,270px)_minmax(0,1fr)] lg:gap-7">
+        <div className="grid gap-8 lg:grid-cols-[170px_minmax(0,360px)_minmax(0,1fr)] lg:gap-6 xl:grid-cols-[180px_minmax(0,420px)_minmax(0,1fr)]">
           {/* ---- Column 1: title, search, categories ---- */}
           <div>
             <h2
@@ -296,7 +314,7 @@ export function SmartMenu({
               />
             </div>
 
-            <ul className="mt-4 space-y-1" role="tablist" aria-orientation="vertical">
+            <ul className="mt-4 grid grid-cols-2 gap-1 lg:block lg:space-y-1" role="tablist" aria-orientation="vertical">
               {categories.map((cat) => {
                 const selected = cat.slug === activeCategory
                 return (
@@ -305,7 +323,10 @@ export function SmartMenu({
                       type="button"
                       role="tab"
                       aria-selected={selected}
-                      onClick={() => setActiveCategory(cat.slug)}
+                      onClick={() => {
+                        setActiveCategory(cat.slug)
+                        setActiveSlug('')
+                      }}
                       className={cn(
                         'flex w-full items-center gap-2.5 rounded-lg border px-3 py-2.5 text-left text-[12.5px] font-medium uppercase tracking-wide transition-all',
                         selected
@@ -324,7 +345,8 @@ export function SmartMenu({
 
           {/* ---- Column 2: dish list ---- */}
           <div className="flex flex-col">
-            <ul className="space-y-2">
+            {/* Every dish of the category is on screen: no inner scroll box. */}
+            <ul className="grid grid-cols-2 content-start gap-2">
               <AnimatePresence initial={false}>
                 {visibleItems.map((item) => {
                   const selected = item.slug === active.slug
@@ -342,43 +364,37 @@ export function SmartMenu({
                         onClick={() => setActiveSlug(item.slug)}
                         aria-current={selected ? 'true' : undefined}
                         className={cn(
-                          'fx-press group flex w-full items-center gap-3 rounded-lg border p-2 text-left transition-all duration-300 hover:translate-x-1 motion-reduce:hover:translate-x-0',
+                          'fx-press group flex h-full w-full items-center gap-2 rounded-lg border p-1.5 text-left transition-all duration-300',
                           selected
                             ? 'border-gold bg-gold/[0.07] shadow-gold'
                             : 'border-gold/15 hover:border-gold/45 hover:bg-white/[0.02]',
                         )}
                       >
-                        <span className="relative h-[54px] w-[62px] shrink-0 overflow-hidden rounded-md">
-                          <Image
-                            src={item.thumbnail}
-                            alt=""
-                            fill
-                            loading="lazy"
-                            sizes="62px"
-                            className="fx-zoom object-cover"
-                          />
-                        </span>
+                        {dishPhoto(item) && (
+                          <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-md">
+                            <Image
+                              src={item.thumbnail}
+                              alt=""
+                              fill
+                              loading="lazy"
+                              sizes="44px"
+                              className="fx-zoom object-cover"
+                            />
+                          </span>
+                        )}
                         <span className="min-w-0 flex-1">
                           <span
                             className={cn(
-                              'block truncate font-display text-[14px] uppercase tracking-wide',
+                              'line-clamp-2 font-display text-[12px] uppercase leading-tight',
                               selected ? 'text-gold-light' : 'text-cream/90',
                             )}
                           >
                             {localizedName(item, locale)}
                           </span>
-                          <span className="mt-0.5 block truncate text-[11px] text-muted">
-                            {localizedSubtitle(item, locale)}
-                          </span>
-                          <span className="mt-0.5 block text-[12.5px] font-medium text-gold">
-                            {formatPrice(item.priceCents, intl)}
+                          <span className="mt-0.5 block text-[11.5px] font-medium text-gold">
+                            {price(item.priceCents)}
                           </span>
                         </span>
-                        {selected && (
-                          <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-gold text-[#1a1408]">
-                            <Check className="h-3 w-3" aria-hidden />
-                          </span>
-                        )}
                       </button>
                     </motion.li>
                   )
@@ -399,7 +415,7 @@ export function SmartMenu({
           </div>
 
           {/* ---- Column 3: detail + 3D showcase ---- */}
-          <div className="relative">
+          <div className="relative lg:pr-16 min-[1760px]:pr-0">
             <AnimatePresence mode="wait">
               <motion.div
                 key={active.slug}
@@ -407,7 +423,10 @@ export function SmartMenu({
                 initial="hidden"
                 animate="show"
                 exit="exit"
-                className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] xl:items-center"
+                className={cn(
+                  'grid gap-6',
+                  photo && 'xl:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] xl:items-center xl:[@media(max-height:820px)]:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]',
+                )}
               >
                 {/* A stagger container in its own right: variants propagate
                     through motion components only, so a plain div here would
@@ -430,7 +449,7 @@ export function SmartMenu({
 
                   <motion.h3
                     variants={infoLine}
-                    className="mt-3 font-display text-[34px] uppercase leading-tight tracking-wide text-cream sm:text-[40px]"
+                    className="mt-3 font-display text-[34px] uppercase leading-tight tracking-wide text-cream sm:text-[40px] lg:[@media(max-height:820px)]:text-[30px]"
                   >
                     {localizedName(active, locale)}
                   </motion.h3>
@@ -440,12 +459,15 @@ export function SmartMenu({
 
                   <motion.p
                     variants={infoLine}
-                    className="mt-3.5 max-w-lg text-[13.5px] leading-relaxed text-cream/80"
+                    className="mt-3.5 lg:[@media(max-height:820px)]:mt-2 lg:[@media(max-height:820px)]:leading-snug max-w-lg text-[13.5px] leading-relaxed text-cream/80"
                   >
                     {localizedDescription(active, locale)}
                   </motion.p>
 
-                  <motion.div variants={infoLine} className="mt-4 flex items-center gap-2.5">
+                  <motion.div
+                    variants={infoLine}
+                    className={cn('mt-4 lg:[@media(max-height:820px)]:mt-2 flex items-center gap-2.5', !active.ratingCount && 'hidden')}
+                  >
                     <span className="flex" aria-hidden>
                       {Array.from({ length: 5 }).map((_, i) => (
                         <Star
@@ -464,14 +486,17 @@ export function SmartMenu({
 
                   <motion.p
                     variants={infoLine}
-                    className="mt-3 font-display text-[34px] leading-none text-gold-light"
+                    className={cn(
+                      'mt-3 font-display leading-none text-gold-light',
+                      priced ? 'text-[34px]' : 'text-xl',
+                    )}
                   >
-                    {formatPrice(active.priceCents, intl)}
+                    {price(active.priceCents)}
                   </motion.p>
 
-                  <motion.dl variants={infoLine} className="mt-5 space-y-2.5 text-[13px]">
+                  <motion.dl variants={infoLine} className="mt-5 space-y-2.5 text-[13px] lg:[@media(max-height:820px)]:mt-2 lg:[@media(max-height:820px)]:flex lg:[@media(max-height:820px)]:flex-wrap lg:[@media(max-height:820px)]:gap-x-5 lg:[@media(max-height:820px)]:gap-y-1 lg:[@media(max-height:820px)]:space-y-0">
                     <div className="flex items-center gap-3">
-                      <dt className="flex w-[150px] shrink-0 items-center gap-2 text-muted">
+                      <dt className="flex w-[150px] shrink-0 items-center gap-2 text-muted lg:[@media(max-height:820px)]:w-auto">
                         <Flame className="h-4 w-4 text-gold" aria-hidden />
                         {copy.spice}
                       </dt>
@@ -492,7 +517,7 @@ export function SmartMenu({
                     </div>
                     {active.preparationMinutes !== null && (
                       <div className="flex items-center gap-3">
-                        <dt className="flex w-[150px] shrink-0 items-center gap-2 text-muted">
+                        <dt className="flex w-[150px] shrink-0 items-center gap-2 text-muted lg:[@media(max-height:820px)]:w-auto">
                           <Timer className="h-4 w-4 text-gold" aria-hidden />
                           {copy.prepTime}
                         </dt>
@@ -503,7 +528,7 @@ export function SmartMenu({
                     )}
                     {active.calories !== null && (
                       <div className="flex items-center gap-3">
-                        <dt className="flex w-[150px] shrink-0 items-center gap-2 text-muted">
+                        <dt className="flex w-[150px] shrink-0 items-center gap-2 text-muted lg:[@media(max-height:820px)]:w-auto">
                           <Sparkles className="h-4 w-4 text-gold" aria-hidden />
                           {copy.calories}
                         </dt>
@@ -512,8 +537,11 @@ export function SmartMenu({
                     )}
                   </motion.dl>
 
-                  <motion.div variants={infoLine}>
-                    <h4 className="mt-5 text-[11.5px] font-semibold uppercase tracking-luxe text-gold/85">
+                  <motion.div
+                    variants={infoLine}
+                    className={cn(active.ingredients.length === 0 && 'hidden')}
+                  >
+                    <h4 className="mt-5 lg:[@media(max-height:820px)]:mt-3 text-[11.5px] font-semibold uppercase tracking-luxe text-gold/85">
                       {copy.ingredients}
                     </h4>
                     <ul className="mt-2 flex flex-wrap gap-1.5">
@@ -530,7 +558,7 @@ export function SmartMenu({
 
                   {active.allergenCodes.length > 0 && (
                     <motion.div variants={infoLine}>
-                      <h4 className="mt-4 text-[11.5px] font-semibold uppercase tracking-luxe text-gold/85">
+                      <h4 className="mt-4 lg:[@media(max-height:820px)]:mt-2.5 text-[11.5px] font-semibold uppercase tracking-luxe text-gold/85">
                         {copy.allergens}
                       </h4>
                       <ul className="mt-2 flex flex-wrap gap-1.5">
@@ -546,19 +574,27 @@ export function SmartMenu({
                     </motion.div>
                   )}
 
-                  <motion.div variants={infoLine} className="mt-6 flex flex-wrap items-center gap-2.5">
+                  {active.allergenCodes.length === 0 && (
+                    <motion.p variants={infoLine} className="mt-4 text-[12px] text-muted">
+                      {ASK_ALLERGENS[locale]}
+                    </motion.p>
+                  )}
+
+                  <motion.div variants={infoLine} className="mt-6 lg:[@media(max-height:820px)]:mt-3 flex items-center gap-2.5">
                     <Button
                       size="lg"
                       onClick={handleAdd}
-                      disabled={!active.isAvailable}
-                      className="min-w-[210px]"
+                      disabled={!active.isAvailable || !priced}
+                      className="min-w-0 flex-1 !px-3 !tracking-wide [&>svg]:shrink-0"
                     >
                       {justAdded ? (
                         <Check className="h-4 w-4" aria-hidden />
                       ) : (
                         <ShoppingCart className="h-4 w-4" aria-hidden />
                       )}
-                      {!active.isAvailable
+                      {!priced
+                        ? PRICE_ON_REQUEST[locale]
+                        : !active.isAvailable
                         ? copy.soldOut
                         : justAdded
                           ? copy.added
@@ -597,21 +633,9 @@ export function SmartMenu({
                   </motion.div>
                 </motion.div>
 
-                {/* A dish with a clip is already shown by it, so the still
-                    would be the same plate twice — photograph and video
-                    overlapping, at odds about which one the eye should settle
-                    on. Dishes without a clip keep the showcase unchanged. */}
-                {!hasBackdropVideo(active.slug) && (
-                  <motion.div variants={infoLine} className="order-first xl:order-none">
-                    <DishShowcase3D
-                      image={
-                        active.slug === 'pho-bo-dac-biet'
-                          ? '/images/menu/pho-bo-bowl.jpg'
-                          : active.thumbnail
-                      }
-                      alt={localizedName(active, locale)}
-                      ingredients={orbitIngredients}
-                    />
+                {photo && (
+                  <motion.div variants={infoLine} className="order-first lg:mx-auto lg:w-full lg:max-w-[280px] xl:order-none xl:mx-0 xl:max-w-none">
+                    <DishShowcase3D image={photo} alt={localizedName(active, locale)} />
                   </motion.div>
                 )}
               </motion.div>
@@ -620,7 +644,7 @@ export function SmartMenu({
         </div>
 
         {/* ---- Feature strip ---- */}
-        <ul className="mt-12 grid gap-6 border-t border-gold/12 pt-8 lg:mt-4 lg:gap-4 lg:pt-3 sm:grid-cols-2 xl:grid-cols-4">
+        <ul className="mt-12 grid gap-6 border-t border-gold/12 pt-8 lg:mt-4 lg:gap-4 lg:pt-3 sm:grid-cols-2 xl:grid-cols-4 xl:pr-20 lg:[@media(max-height:820px)]:hidden">
           {copy.features.map((f, i) => {
             const Icon = FEATURE_ICONS[i]
             return (

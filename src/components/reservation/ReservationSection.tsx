@@ -298,13 +298,13 @@ export function ReservationSection({
       aria-labelledby="reservation-heading"
       className="border-t border-gold/10 bg-background"
     >
-      <Container wide className="flex h-full flex-col justify-center py-10 pb-28 sm:py-14 xl:pb-6 xl:pt-[104px]">
+      <Container wide className="res-fit flex h-full flex-col justify-center py-10 pb-28 sm:py-14 xl:pb-6 xl:pt-[104px]">
         <div className="grid flex-1 gap-5 xl:min-h-0 xl:grid-cols-[262px_minmax(0,1fr)_256px] xl:grid-rows-[minmax(0,1fr)_auto] xl:items-stretch xl:gap-x-10 xl:gap-y-4 2xl:gap-x-14">
           {/* ---- Filter panel ---- */}
           <div className="flex min-h-0 flex-col">
             <h2
               id="reservation-heading"
-              className="font-display text-[30px] uppercase leading-none tracking-wider text-gold-gradient sm:text-[38px]"
+              className="font-display text-[30px] uppercase leading-none tracking-wider text-gold-gradient sm:text-[38px] lg:text-[27px] lg:tracking-wide 2xl:text-[36px]"
             >
               {copy.title}
             </h2>
@@ -614,7 +614,7 @@ export function ReservationSection({
             </div>
 
             <div className="card-lux overflow-hidden">
-              <div className="relative aspect-[4/3]">
+              <div className="res-event-img relative aspect-[4/3]">
                 <Image
                   src="/images/reservation/events.jpg"
                   alt=""

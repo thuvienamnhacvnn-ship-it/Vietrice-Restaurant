@@ -12,8 +12,9 @@ export default async function GalleryPage() {
   const items = await getPublicGallery()
 
   return (
-      <>
+    // Clear the fixed header below xl, where it is the taller mobile bar.
+    <div className="bg-background pt-[61px] xl:pt-0">
       <GallerySection items={items} />
-    </>
+    </div>
   )
 }

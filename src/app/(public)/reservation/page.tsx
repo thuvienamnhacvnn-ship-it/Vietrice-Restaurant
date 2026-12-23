@@ -37,7 +37,8 @@ export default async function ReservationPage() {
   )
 
   return (
-      <>
+    // Clear the fixed header below xl, where it is the taller mobile bar.
+    <div className="bg-background pt-[61px] xl:pt-0">
       <ReservationSection
         initialTables={tables}
         serverNowIso={now.toISOString()}
@@ -45,6 +46,6 @@ export default async function ReservationPage() {
         initialTime={time}
         showNotice
       />
-    </>
+    </div>
   )
 }

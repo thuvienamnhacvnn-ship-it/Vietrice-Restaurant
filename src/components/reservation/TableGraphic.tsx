@@ -135,7 +135,12 @@ export function TableGraphic({
 
       {/* Covers, or seated guests when the table is busy */}
       {seatAngles.map((angle) => (
-        <g key={`cover-${angle}`} transform={`rotate(${angle} 50 50)`}>
+        <g
+          key={`cover-${angle}`}
+          transform={`rotate(${angle} 50 50)`}
+          // Phones: the table top is too small for place settings and the seat label.
+          className={occupied ? undefined : 'hidden sm:inline'}
+        >
           {occupied ? (
             // Guest seen from above: head plus shoulders.
             <>
@@ -169,15 +174,6 @@ export function TableGraphic({
         </g>
       ))}
 
-      {/* Centrepiece: a small candle on free tables, cleared plates when busy */}
-      {!occupied && (
-        <g>
-          <ellipse cx="50" cy="52" rx="5" ry="3.4" fill="#1d2b16" opacity="0.6" />
-          <rect x="48.4" y="45" width="3.2" height="6" rx="1.4" fill="#f0e2c4" />
-          <circle cx="50" cy="44" r="2.4" fill="#f7c76a" opacity="0.95" />
-          <circle cx="50" cy="44" r="5" fill="#f7c76a" opacity="0.18" />
-        </g>
-      )}
     </svg>
   )
 }

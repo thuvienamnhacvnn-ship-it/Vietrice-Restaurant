@@ -1,4 +1,5 @@
 import { menuItems } from '@/content/menu'
+import { PRICE_ON_REQUEST } from '@/lib/dish'
 import { site } from '@/config/site'
 import { openingHours } from '@/content/restaurant'
 import type { Locale } from '@/i18n/config'
@@ -39,6 +40,7 @@ function name(locale: Locale, item: (typeof menuItems)[number]) {
 }
 
 function priceOf(locale: Locale, cents: number) {
+  if (cents <= 0) return PRICE_ON_REQUEST[locale]
   return formatPrice(cents, locale === 'en' ? 'en-GB' : locale === 'vi' ? 'vi-VN' : 'de-DE')
 }
 
@@ -197,7 +199,7 @@ export class DemoAIProvider implements AIProvider {
     if (budgetMatch) {
       const limitCents = Number(budgetMatch[1]) * 100
       const items = available
-        .filter((i) => i.priceCents <= limitCents)
+        .filter((i) => i.priceCents > 0 && i.priceCents <= limitCents)
         .sort((a, b) => b.priceCents - a.priceCents)
       return {
         content: `${t.budget}\n${listDishes(locale, items, 6)}`,

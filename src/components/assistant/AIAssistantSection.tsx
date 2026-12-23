@@ -37,8 +37,8 @@ export function AIAssistantSection({
   return (
     <SectionFrame
       aria-labelledby="assistant-heading"
-      className="border-t border-gold/10"
-      innerClassName={withFooter ? 'flex flex-col' : undefined}
+      className={cn('border-t border-gold/10', withFooter && 'lg:h-auto lg:min-h-[100svh]')}
+      innerClassName={withFooter ? 'flex flex-col lg:h-auto lg:min-h-[100svh] lg:w-full lg:aspect-auto' : undefined}
     >
       {/* Restaurant backdrop */}
       <div aria-hidden className="absolute inset-0">
@@ -55,8 +55,8 @@ export function AIAssistantSection({
       <Container
         wide
         className={cn(
-          'relative flex flex-col justify-center overflow-hidden py-10 lg:py-6',
-          withFooter ? 'min-h-0 flex-1' : 'h-full py-14 lg:py-8',
+          'relative flex flex-col justify-center overflow-hidden py-10 lg:px-10 lg:py-6',
+          withFooter ? 'flex-1 lg:pt-[80px]' : 'h-full py-14 lg:py-8',
         )}
       >
         <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,420px)] xl:gap-12">
@@ -64,7 +64,7 @@ export function AIAssistantSection({
           <div className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
             {/* Capped from xl so the copy and its cards stop short of the chef
                 standing to their right, rather than running underneath him. */}
-            <div className="xl:max-w-[600px] 2xl:max-w-[680px]">
+            <div className="xl:max-w-[520px] 2xl:max-w-[680px]">
               <p className="eyebrow">{t.assistant.title}</p>
               <h1
                 id="assistant-heading"
@@ -126,7 +126,7 @@ export function AIAssistantSection({
             than floating above it. */}
         <div
           aria-hidden
-          className="pointer-events-none absolute bottom-0 right-[440px] hidden w-[330px] xl:block 2xl:right-[470px] 2xl:w-[380px]"
+          className="pointer-events-none absolute bottom-0 right-[440px] hidden w-[260px] xl:block 2xl:right-[470px] 2xl:w-[380px]"
         >
           <span className="absolute inset-x-0 bottom-0 block h-[38%] rounded-[50%] bg-[radial-gradient(ellipse_at_center,rgba(216,174,99,0.20),transparent_70%)] blur-md" />
           <Image

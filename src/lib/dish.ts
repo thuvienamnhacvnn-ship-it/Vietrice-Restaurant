@@ -32,3 +32,14 @@ export function localizedDescription(item: LocalizableWithDescription, locale: L
   if (locale === 'vi') return item.descriptionVi
   return locale === 'en' ? item.descriptionEn : item.descriptionDe
 }
+
+/**
+ * The dish's own photograph, or null. Only the restaurant's pictures (and
+ * uploads made in Admin) count — the older stand-in images are not shown as
+ * if they were the dish.
+ */
+export function dishPhoto(item: { thumbnail: string }): string | null {
+  return /^(\/images\/mon\/|https?:\/\/)/.test(item.thumbnail) ? item.thumbnail : null
+}
+
+export const PRICE_ON_REQUEST = { de: 'Preis auf Anfrage', en: 'Price on request', vi: 'Giá hỏi tại quán' }

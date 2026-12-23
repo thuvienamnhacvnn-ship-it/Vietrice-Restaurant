@@ -28,7 +28,7 @@
 
   /* Desktop folds the contact strip into the navigation row, so the header is
      a single bar and everything below it gains back that height. */
-  @media (min-width: 1024px) {
+  @media (min-width: 1280px) {
     :root {
       --header-h: var(--header-nav-h);
     }
@@ -42,24 +42,35 @@
     scroll-behavior: smooth;
   }
 
-  /* One section per scroll gesture on desktop. `mandatory` + `stop: always`
-     means a flick can never skip past a section or halt between two of them.
+  /* Sections settle into place on desktop. `proximity` rather than `mandatory`
+     + `stop: always`, which made scrolling feel stuck.
      Disabled below `lg`, where sections are natural height and free scrolling
      is the expected behaviour. */
-  @media (min-width: 1024px) {
+  /* Narrow or short screens have sections taller than the viewport, where a
+     mandatory snap traps the scroll: snap only where every section fits. */
+  @media (min-width: 1280px) and (min-height: 720px) {
     html {
-      scroll-snap-type: y mandatory;
+      scroll-snap-type: y proximity;
     }
   }
 
   body {
     @apply bg-background font-body text-ink antialiased;
+  }
+
+  /* Its own fixed layer: `background-attachment: fixed` repainted the whole
+     page on every scroll frame. */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
     background-image: radial-gradient(
       ellipse 80% 60% at 50% -10%,
       rgb(var(--c-gold) / 0.06),
       transparent 60%
     );
-    background-attachment: fixed;
   }
 
   /* ---- Touch devices -----------------------------------------------------
@@ -278,7 +289,6 @@
   /* Hard scroll stop for a full-viewport section. */
   .snap-section {
     scroll-snap-align: start;
-    scroll-snap-stop: always;
   }
 
   .skip-link {
@@ -321,4 +331,43 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Phones and tablets: anchored sections stop below the fixed header, footer
+   links get a finger-sized row, and buttons never double-tap zoom. */
+@media (max-width: 1279px) {
+  section[aria-labelledby] {
+    scroll-margin-top: 61px;
+  }
+}
+@media (max-width: 1023px) {
+  footer li > a {
+    display: inline-block;
+    padding-block: 6px;
+  }
+}
+a,
+button {
+  touch-action: manipulation;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* Reservation block has to fit one laptop screen (e.g. 1366x768). */
+@media (min-width: 1280px) and (max-height: 820px) {
+  .res-fit { padding-top: 62px !important; padding-bottom: 6px !important; }
+  .res-fit select, .res-fit input { height: 34px; }
+  .res-fit textarea { height: 46px; padding-top: 6px; padding-bottom: 6px; }
+  .res-fit label { margin-bottom: 0; }
+  .res-fit button.w-full:not([role='radio']), .res-fit a.w-full { height: 36px; margin-top: 8px; }
+  .res-fit .card-lux { padding-top: 10px; padding-bottom: 10px; }
+  .res-fit dl { margin-top: 6px; row-gap: 4px; }
+  .res-fit dl dd { line-height: 1.15; }
+  .res-fit .res-event-img { aspect-ratio: auto; height: 56px; }
+}
+@media (min-width: 1280px) and (max-height: 820px) {
+  .res-fit [role='radiogroup'] > div { gap: 16px; }
+  .res-fit div:has(> [role='radiogroup']) { padding-left: 40px; padding-right: 40px; }
 }

@@ -24,12 +24,13 @@ export default async function MenuPage() {
   )
 
   return (
-      <>
+    // Clear the fixed header below xl, where it is the taller mobile bar.
+    <div className="bg-background pt-[61px] xl:pt-0">
       <SmartMenu
         categories={categories}
         items={items}
         allergenLabels={allergenLabels}
       />
-    </>
+    </div>
   )
 }

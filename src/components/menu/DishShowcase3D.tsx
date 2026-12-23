@@ -54,13 +54,13 @@ function layout(i: number, total: number) {
 export function DishShowcase3D({
   image,
   alt,
-  ingredients,
+  ingredients = [],
   maxSprites = 10,
   className,
 }: {
   image: string
   alt: string
-  ingredients: OrbitIngredient[]
+  ingredients?: OrbitIngredient[]
   maxSprites?: number
   className?: string
 }) {

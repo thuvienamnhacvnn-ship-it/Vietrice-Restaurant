@@ -20,7 +20,7 @@ export function LegalPage({
   return (
     <div className="pt-[var(--header-h)]">
       <Container className="py-14 lg:py-20">
-        <h1 className="font-display text-[34px] uppercase leading-tight tracking-wider text-gold-gradient sm:text-[42px]">
+        <h1 className="font-display hyphens-auto text-[clamp(22px,6.4vw,34px)] uppercase leading-tight tracking-wide text-gold-gradient [overflow-wrap:anywhere] sm:text-[42px] sm:tracking-wider">
           {title}
         </h1>
 

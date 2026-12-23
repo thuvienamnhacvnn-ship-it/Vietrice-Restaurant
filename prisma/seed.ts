@@ -140,7 +140,9 @@ async function seedMenu() {
       descriptionEn: item.descriptionEn,
       priceCents: item.priceCents,
       categoryId: category.id,
-      image: findThumbnail(item.slug) ?? item.thumbnail,
+      image: item.thumbnail.startsWith('/images/mon/')
+        ? item.thumbnail
+        : (findThumbnail(item.slug) ?? item.thumbnail),
       poster: findPoster(item.slug) ?? item.poster,
       video: findVideo(item.slug) ?? item.video,
       spicyLevel: item.spicyLevel,

@@ -10,10 +10,10 @@ import { cn } from '@/lib/utils'
  * for having been filmed. Adding one is a line here plus the file.
  */
 export const DISH_BACKDROP_VIDEOS: Record<string, string> = {
-  'banh-xeo': '/videos/banh-xeo-alpha.webm',
-  'sashimi-lachs': '/videos/sashimi-lachs-alpha.webm',
-  'pho-bo-dac-biet': '/videos/pho-bo-dac-biet-alpha.webm',
-  'goi-cuon-tom': '/videos/goi-cuon-tom-alpha.webm',
+  'banh-xeo': '/videos/banh-xeo-backdrop.mp4',
+  'sashimi-lachs': '/videos/sashimi-lachs-backdrop.mp4',
+  'pho-bo-dac-biet': '/videos/pho-bo-dac-biet-backdrop.mp4',
+  'goi-cuon-tom': '/videos/goi-cuon-tom-backdrop.mp4',
 }
 
 export function hasBackdropVideo(slug: string): boolean {
@@ -23,18 +23,12 @@ export function hasBackdropVideo(slug: string): boolean {
 /**
  * The selected dish, turning slowly behind the Smart Menu.
  *
- * A VP9 WebM carrying its own alpha channel, so the plate sits on the section's
- * background rather than on a rectangle of its own. It belongs to whichever
- * dish is open and disappears with it — decoration tied to a subject, not a
- * permanent fixture of the page. `aria-hidden` and `pointer-events-none` keep
- * it out of the reading order and out of the way of every control over it.
- *
- * Worth knowing about alpha WebM: Safari plays VP9 but ignores the alpha
- * channel, painting the transparent area black instead. Here that is close to
- * harmless — the section background is #080806, so the rectangle Safari draws
- * is within a few values of the backdrop it covers. On a light background it
- * would be a visible black box, and the fix is an HEVC-with-alpha MP4 beside
- * this file.
+ * An H.264 MP4 with the section background (#080806) already baked in, because
+ * iOS Safari ignores the alpha channel of a WebM and paints a black rectangle.
+ * Re-encode the clips if that background colour ever changes. It belongs to
+ * whichever dish is open and disappears with it. `aria-hidden` and
+ * `pointer-events-none` keep it out of the reading order and out of the way of
+ * every control over it.
  */
 export function MenuBackdropVideo({ slug, className }: { slug: string; className?: string }) {
   const src = DISH_BACKDROP_VIDEOS[slug]

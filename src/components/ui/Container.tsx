@@ -13,7 +13,8 @@ export function Container({
   return (
     <Tag
       className={cn(
-        'mx-auto w-full px-4 sm:px-6 lg:px-10',
+        // Desktop keeps a gutter for the fixed social rail until the screen is wide enough.
+        'mx-auto w-full px-4 sm:px-6 lg:pl-10 lg:pr-[84px] [@media(min-width:1880px)]:pr-10',
         wide ? 'max-w-[1720px]' : 'max-w-[1240px]',
         className,
       )}

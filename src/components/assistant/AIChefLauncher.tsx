@@ -26,6 +26,41 @@ export function AIChefLauncher() {
   const [open, setOpen] = useState(false)
   const [hovered, setHovered] = useState(false)
   const [overHero, setOverHero] = useState(false)
+  const [overFooter, setOverFooter] = useState(false)
+
+  // On phones the booking and menu blocks are full width; the chef would cover them.
+  const [overBooking, setOverBooking] = useState(false)
+  useEffect(() => {
+    setOverBooking(false)
+    const els = document.querySelectorAll(
+      '[aria-labelledby="reservation-heading"], [aria-labelledby="smart-menu-heading"]',
+    )
+    if (pathname !== '/' || !els.length) return
+    const seen = new Set<Element>()
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)))
+        setOverBooking(seen.size > 0)
+      },
+      { rootMargin: '-25% 0px -5% 0px' },
+    )
+    els.forEach((el) => io.observe(el))
+    return () => io.disconnect()
+  }, [pathname])
+
+  // Step aside while the footer is on screen: its links, map and newsletter
+  // button sit in the same corner.
+  useEffect(() => {
+    setOverFooter(false)
+    const footer = document.querySelector('footer')
+    if (!footer) return
+    const io = new IntersectionObserver(
+      ([entry]) => setOverFooter(entry.intersectionRect.height > 80),
+      { threshold: [0, 0.05, 0.1, 0.2, 0.4, 0.6, 0.8, 1] },
+    )
+    io.observe(footer)
+    return () => io.disconnect()
+  }, [pathname])
 
   /**
    * Left-button drag. `offset` is a delta from the launcher's docked corner, so
@@ -128,10 +163,18 @@ export function AIChefLauncher() {
   return (
     <div
       className={cn(
-        'fixed right-2 z-40 flex flex-col items-end sm:right-4',
+        'fixed right-3 z-40 flex flex-col items-end lg:right-4',
         !offset && 'transition-[bottom] duration-500',
-        overHero && !offset ? 'bottom-[292px] short:bottom-[262px]' : 'bottom-3 sm:bottom-4',
+        'bottom-[calc(12px+env(safe-area-inset-bottom))]',
+        // While the hero is on screen: on desktop sit above the dish strip,
+        // left of the social rail; on phones there is no free spot, so wait
+        // until the guest scrolls past the hero.
+        overHero && !offset && 'invisible lg:visible lg:bottom-[160px] lg:right-[76px]',
+        // On phones the order list keeps its add buttons in this corner.
+        pathname === '/order' && !open && 'hidden lg:flex',
         dragging && 'select-none',
+        overFooter && !open && !offset && 'invisible',
+        overBooking && !open && !offset && 'invisible xl:visible',
       )}
       style={{
         ...(offset ? { transform: `translate(${offset.x}px, ${offset.y}px)` } : null),
@@ -175,13 +218,13 @@ export function AIChefLauncher() {
           aria-label={`${t.assistant.title} — ${t.assistant.chatNow}`}
           aria-expanded={open}
           className={cn(
-            'group flex flex-col items-center focus:outline-none',
+            'group relative flex items-center justify-end focus:outline-none',
             dragging ? 'cursor-grabbing' : 'cursor-grab',
           )}
         >
           <span
             className={cn(
-              'relative grid h-[86px] w-[86px] place-items-center overflow-hidden rounded-full border-2 bg-background-soft transition-all duration-400 sm:h-[104px] sm:w-[104px]',
+              'relative grid h-[58px] w-[58px] place-items-center overflow-hidden rounded-full border-2 bg-background-soft transition-all duration-300 lg:h-[76px] lg:w-[76px]',
               hovered ? 'border-gold shadow-gold-lg' : 'border-gold/60 shadow-gold',
             )}
           >
@@ -197,11 +240,11 @@ export function AIChefLauncher() {
             />
             <span
               aria-hidden
-              className="absolute right-2 top-2 h-2.5 w-2.5 rounded-full bg-success shadow-[0_0_10px_2px_rgb(34_197_94/0.6)]"
+              className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-success shadow-[0_0_10px_2px_rgb(34_197_94/0.6)]"
             />
           </span>
 
-          <span className="card-lux -mt-3 w-[152px] px-3 py-2 text-center sm:w-[172px]">
+          <span className="card-lux pointer-events-none absolute right-full mr-3 hidden w-[172px] px-3 py-2 text-center opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100 lg:block">
             <span className="block font-body text-[12.5px] font-semibold text-gold-light">
               {t.assistant.title}
             </span>
