@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Mail, MapPin, Phone, X } from 'lucide-react'
 
+import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon'
 import { mainNav, site } from '@/config/site'
 import { useI18n } from '@/i18n/provider'
 import { cn } from '@/lib/utils'
@@ -125,6 +126,12 @@ export function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => 
                   <Phone className="h-4 w-4 shrink-0 text-gold" aria-hidden />
                   <a href={site.phone.href} className="hover:text-gold">
                     {site.phone.display}
+                  </a>
+                </li>
+                <li className="flex items-center gap-2.5">
+                  <WhatsAppIcon className="h-4 w-4 shrink-0 text-gold" />
+                  <a href={site.whatsapp.href} target="_blank" rel="noopener noreferrer" className="hover:text-gold">
+                    WhatsApp {site.whatsapp.display}
                   </a>
                 </li>
                 <li className="flex items-center gap-2.5">

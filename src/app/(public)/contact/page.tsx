@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { Clock, Mail, MapPin, Phone } from 'lucide-react'
 
+import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon'
 import { site } from '@/config/site'
 import { openingHours } from '@/content/restaurant'
 import { getDictionary, getLocale } from '@/i18n'
@@ -96,6 +97,10 @@ export default async function ContactPage() {
             <ButtonLink href={site.phone.href} size="lg" variant="outline">
               <Phone className="h-4 w-4" aria-hidden />
               {site.phone.display}
+            </ButtonLink>
+            <ButtonLink href={site.whatsapp.href} size="lg" variant="outline">
+              <WhatsAppIcon className="h-4 w-4" />
+              WhatsApp
             </ButtonLink>
           </div>
         </div>

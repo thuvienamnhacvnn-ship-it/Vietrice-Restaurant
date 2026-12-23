@@ -2,6 +2,7 @@
 
 import { Facebook, Instagram, MapPin, Music2, Phone } from 'lucide-react'
 
+import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon'
 import { site } from '@/config/site'
 import { useT } from '@/i18n/provider'
 import { cn } from '@/lib/utils'
@@ -44,6 +45,17 @@ export function SocialRail({ className }: { className?: string }) {
           className="h-[15px] w-[15px] transition-transform duration-300 group-hover:scale-110 sm:h-4 sm:w-4"
           aria-hidden
         />
+      </a>
+
+      <a
+        href={site.whatsapp.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`WhatsApp ${site.whatsapp.display}`}
+        title={`WhatsApp ${site.whatsapp.display}`}
+        className="grid h-9 w-9 place-items-center rounded-full bg-[#25d366] text-[#06210f] transition-transform duration-300 hover:scale-110 sm:h-10 sm:w-10"
+      >
+        <WhatsAppIcon className="h-5 w-5" />
       </a>
 
       <span aria-hidden className="mx-auto h-3 w-px bg-gold/30" />

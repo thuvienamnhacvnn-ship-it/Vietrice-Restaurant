@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { Mail, Menu as MenuIcon, Phone } from 'lucide-react'
 
+import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon'
 import { mainNav, site } from '@/config/site'
 import { useI18n } from '@/i18n/provider'
 import { cn } from '@/lib/utils'
@@ -62,18 +63,27 @@ export function Header() {
         >
           <div className="mx-auto flex max-w-[1720px] items-center gap-2 px-3 py-2.5 sm:gap-4 sm:px-4 lg:px-8">
             <div className="flex flex-1 items-center">
-              <Logo size="sm" withTagline={false} className="[@media(max-width:359px)]:gap-1.5 [@media(max-width:359px)]:[&_span]:tracking-[0.04em]" />
+              <Logo size="sm" withTagline={false} className="[@media(max-width:429px)]:gap-1.5 [@media(max-width:429px)]:[&_span]:tracking-[0.04em]" />
             </div>
 
-            <div className="flex shrink-0 items-center gap-1.5 sm:gap-3 xl:flex-1 xl:justify-end">
+            <div className="flex shrink-0 items-center gap-1 sm:gap-3 xl:flex-1 xl:justify-end">
               <LocaleSwitcher />
               {/* The side rail is hidden on phones, so the hotline lives here. */}
               <a
                 href={site.phone.href}
                 aria-label={`Hotline ${site.phone.display}`}
-                className="grid h-10 w-9 place-items-center rounded-md border border-gold/60 sm:w-10 bg-gold-gradient text-[#1a1408] lg:hidden [@media(max-width:359px)]:hidden"
+                className="grid h-10 w-8 place-items-center rounded-md border border-gold/60 sm:w-10 bg-gold-gradient text-[#1a1408] lg:hidden [@media(max-width:359px)]:hidden"
               >
                 <Phone className="h-4 w-4" aria-hidden />
+              </a>
+              <a
+                href={site.whatsapp.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`WhatsApp ${site.whatsapp.display}`}
+                className="grid h-10 w-8 place-items-center rounded-md bg-[#25d366] text-[#06210f] sm:w-10 lg:hidden [@media(max-width:359px)]:hidden"
+              >
+                <WhatsAppIcon className="h-5 w-5" />
               </a>
               <span aria-hidden className="hidden h-4 w-px bg-gold/25 sm:block" />
               <ButtonLink href="/reservation" size="sm" className="hidden sm:inline-flex">
@@ -84,7 +94,7 @@ export function Header() {
                 onClick={() => setDrawerOpen(true)}
                 aria-label={t.common.menu}
                 aria-expanded={drawerOpen}
-                className="grid h-10 w-9 place-items-center rounded-md border border-gold/40 sm:w-10 text-gold transition-colors hover:bg-gold/10 xl:hidden"
+                className="grid h-10 w-8 place-items-center rounded-md border border-gold/40 sm:w-10 text-gold transition-colors hover:bg-gold/10 xl:hidden"
               >
                 <MenuIcon className="h-5 w-5" aria-hidden />
               </button>

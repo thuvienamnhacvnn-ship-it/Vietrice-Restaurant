@@ -26,6 +26,10 @@ export const site = {
     display: '030 55476585',
     href: 'tel:+493055476585',
   },
+  whatsapp: {
+    display: '0174 5601595',
+    href: 'https://wa.me/491745601595',
+  },
   email: 'info@vietrice-restaurant.de',
   social: {
     instagram: 'https://instagram.com/vietrice.berlin',
