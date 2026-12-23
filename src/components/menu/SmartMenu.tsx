@@ -495,7 +495,7 @@ export function SmartMenu({
                   </motion.p>
 
                   <motion.dl variants={infoLine} className="mt-5 space-y-2.5 text-[13px] lg:[@media(max-height:820px)]:mt-2 lg:[@media(max-height:820px)]:flex lg:[@media(max-height:820px)]:flex-wrap lg:[@media(max-height:820px)]:gap-x-5 lg:[@media(max-height:820px)]:gap-y-1 lg:[@media(max-height:820px)]:space-y-0">
-                    <div className="flex items-center gap-3">
+                    <div className={cn('flex items-center gap-3', active.spicyLevel === 'NONE' && 'hidden')}>
                       <dt className="flex w-[150px] shrink-0 items-center gap-2 text-muted lg:[@media(max-height:820px)]:w-auto">
                         <Flame className="h-4 w-4 text-gold" aria-hidden />
                         {copy.spice}
@@ -585,7 +585,7 @@ export function SmartMenu({
                       size="lg"
                       onClick={handleAdd}
                       disabled={!active.isAvailable || !priced}
-                      className="min-w-0 flex-1 !px-3 !tracking-wide [&>svg]:shrink-0"
+                      className="min-w-0 flex-1 !whitespace-normal !px-3 text-center !text-xs leading-tight !tracking-wide [&>svg]:shrink-0"
                     >
                       {justAdded ? (
                         <Check className="h-4 w-4" aria-hidden />
